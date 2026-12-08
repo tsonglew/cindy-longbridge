@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 3,
+  "minCindyVersion": "0.1.166",
+  "id": "longbridge",
+  "name": "Longbridge (长桥)",
+  "icon": "assets/icon.png",
+  "description": "长桥（Longbridge）OpenAPI 插件：默认提供只读持仓、账户余额、实时行情/期权报价、K 线、盘口深度、自选股、订单查询与最大可买试算；通过独立交易凭证与显式总开关按需隔离开启下单、改单与撤单能力。",
+  "whenToUse": "需要查询长桥（Longbridge / LongPort）证券账户余额、股票与基金持仓、美股/港股/A股实时报价、期权实时报价、K 线、盘口深度、自选股、当日/历史订单、最大可买试算，或在用户明确授权开启交易开关后执行下单、改单、撤单时使用。",
+  "version": "1.2.0",
+  "releaseNotes": "1. 插件标识更新为 longbridge，适配公开插件市场规范。\n2. 支持只读持仓、账户资产、实时行情、期权实时报价（需美股期权 OPRA 行情权限）、K 线、盘口深度、自选股、当日订单、历史订单与最大可买/可卖数量试算。\n3. 新增权限彻底隔离的交易写能力（submit_order / replace_order / cancel_order）：独立 trade_access_token 方法级隔离、默认关闭的交易总开关、dry_run 演练模式与逐次调用确认护栏。",
+  "command": "longbridge",
+  "entry": "main.js",
+  "launch": "on-demand",
+  "settingsHtml": "settings.html",
+  "readme": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "locales": {
+    "en": "locales/en.json",
+    "zh-CN": "locales/zh-CN.json"
+  },
+  "manual": {
+    "items": [
+      {
+        "dir": "manual/usage",
+        "name": "usage",
+        "description": "标的代码格式、K 线周期、期权行情权限以及读写权限三层隔离与交易确认规范"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "name": "account_balance",
+      "description": "只读查询长桥账户资产与现金余额（总现金、净资产、购买力、融资额度及各币种现金明细）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "币种过滤",
+            "description": "可选，按 3 位币种代码过滤，例如 HKD、USD、CNH；省略则返回全部币种。"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "stock_positions",
+      "description": "只读查询长桥股票持仓（持仓数量、可用数量、成本均价、币种及所属渠道）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": "array",
+            "title": "标的代码过滤",
+            "description": "可选，按标的代码数组过滤（格式为 代码.市场，例如 [\"AAPL.US\", \"700.HK\"]）；省略则返回全部股票持仓。",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fund_positions",
+      "description": "只读查询长桥基金持仓（基金代码、名称、持有份额、成本净值、当前净值与净值日期）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": "array",
+            "title": "基金代码过滤",
+            "description": "可选，按基金代码数组过滤（例如 [\"HK0000676327.HK\"]）；省略则返回全部基金持仓。",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quote",
+      "description": "只读批量查询标的的最新/实时报价（最新价、昨收、开盘、最高、最低、成交量、成交额、涨跌额/涨跌幅及美股盘前/盘后/夜盘报价）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": "array",
+            "title": "标的代码列表",
+            "description": "必填，标的代码数组，格式为 代码.市场（例如 [\"AAPL.US\", \"700.HK\", \"600519.SH\"]），最多 500 个。",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 500
+          }
+        },
+        "required": ["symbols"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "option_quote",
+      "description": "只读批量查询期权合约的最新/实时报价（最新价、昨收、开高低、涨跌额/涨跌幅、成交量/成交额、隐含波动率 IV、历史波动率、未平仓合约数、行权价、到期日、合约乘数/规模、美式/欧式类型、Call/Put 方向及正股代码；美股期权需账号开通 OPRA 行情权限）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": "array",
+            "title": "期权合约代码列表",
+            "description": "必填，期权合约代码数组，格式为 合约代码.市场（例如 [\"TSLA270917C310000.US\", \"TSLA270917C350000.US\"]），最多 500 个。",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 500
+          }
+        },
+        "required": ["symbols"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "candlesticks",
+      "description": "只读查询单个标的的历史 K 线数据（开高低收、成交量、成交额与时间戳）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "标的代码",
+            "description": "必填，标的代码，格式为 代码.市场（例如 AAPL.US、700.HK）。"
+          },
+          "period": {
+            "type": "string",
+            "title": "K 线周期",
+            "description": "可选，默认 day。支持：1m、2m、3m、5m、10m、15m、20m、30m、45m、60m、120m、180m、240m、day、week、month、quarter、year。",
+            "enum": [
+              "1m", "2m", "3m", "5m", "10m", "15m", "20m", "30m", "45m",
+              "60m", "120m", "180m", "240m", "day", "week", "month", "quarter", "year"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "title": "返回条数",
+            "description": "可选，返回最近 K 线条数，范围 1–1000，默认 30。",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "adjust_type": {
+            "type": "string",
+            "title": "复权方式",
+            "description": "可选，默认 no_adjust（不复权），可选 forward_adjust（前复权）。",
+            "enum": ["no_adjust", "forward_adjust"]
+          },
+          "trade_sessions": {
+            "type": "string",
+            "title": "交易时段",
+            "description": "可选，默认 intraday（盘中），可选 all（含盘前盘后等全部时段）。",
+            "enum": ["intraday", "all"]
+          }
+        },
+        "required": ["symbol"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "depth",
+      "description": "只读查询单个标的的盘口深度（买盘 bids 与卖盘 asks 价格、挂单量及订单数）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "标的代码",
+            "description": "必填，标的代码，格式为 代码.市场（例如 AAPL.US、700.HK）。"
+          }
+        },
+        "required": ["symbol"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "watchlist",
+      "description": "只读查询当前长桥账号下的所有自选股分组及分组内的标的列表。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "static_info",
+      "description": "只读批量查询标的的基础静态信息（中英文名称、交易所、币种、每手股数、总股本、流通股本、EPS、BPS 等）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbols": {
+            "type": "array",
+            "title": "标的代码列表",
+            "description": "必填，标的代码数组，格式为 代码.市场（例如 [\"AAPL.US\", \"700.HK\"]），最多 500 个。",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 500
+          }
+        },
+        "required": ["symbols"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "today_orders",
+      "description": "只读查询当日订单列表，支持按标的、订单状态、买卖方向、市场或订单号过滤。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "标的代码",
+            "description": "可选，按标的代码过滤（例如 AAPL.US、700.HK）。"
+          },
+          "status": {
+            "type": "array",
+            "title": "订单状态过滤",
+            "description": "可选，订单状态数组（例如 [\"New\", \"PartialFilled\", \"Filled\", \"Canceled\"]）。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "side": {
+            "type": "string",
+            "title": "买卖方向",
+            "description": "可选，Buy（买入）或 Sell（卖出）。",
+            "enum": ["Buy", "Sell"]
+          },
+          "market": {
+            "type": "string",
+            "title": "市场",
+            "description": "可选，按市场过滤（US / HK / CN / SG / Crypto）。",
+            "enum": ["US", "HK", "CN", "SG", "Crypto"]
+          },
+          "order_id": {
+            "type": "string",
+            "title": "订单号",
+            "description": "可选，按精确订单号过滤。"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "history_orders",
+      "description": "只读查询历史订单列表，支持按标的、状态、方向、市场与起止时间过滤。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "标的代码",
+            "description": "可选，按标的代码过滤（例如 AAPL.US、700.HK）。"
+          },
+          "status": {
+            "type": "array",
+            "title": "订单状态过滤",
+            "description": "可选，订单状态数组（例如 [\"Filled\", \"Canceled\", \"Rejected\"]）。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "side": {
+            "type": "string",
+            "title": "买卖方向",
+            "description": "可选，Buy（买入）或 Sell（卖出）。",
+            "enum": ["Buy", "Sell"]
+          },
+          "market": {
+            "type": "string",
+            "title": "市场",
+            "description": "可选，按市场过滤（US / HK / CN / SG / Crypto）。",
+            "enum": ["US", "HK", "CN", "SG", "Crypto"]
+          },
+          "start_at": {
+            "type": "string",
+            "title": "起始时间",
+            "description": "可选，ISO-8601 时间或 YYYY-MM-DD（例如 2026-11-01T00:00:00Z）。"
+          },
+          "end_at": {
+            "type": "string",
+            "title": "结束时间",
+            "description": "可选，ISO-8601 时间或 YYYY-MM-DD（例如 2026-12-08T23:59:59Z）。"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "estimate_max_purchase_quantity",
+      "description": "只读试算指定标的的最大可买/可卖数量（返回现金最大数量 cashMaxQty 与融资最大数量 marginMaxQty），可用于下单前资金校验。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "标的代码",
+            "description": "必填，标的代码（例如 AAPL.US、700.HK）。"
+          },
+          "order_type": {
+            "type": "string",
+            "title": "订单类型",
+            "description": "必填，例如 LO（限价单）、MO（市价单）、ELO（增强限价单）、ALO、LIT、MIT 等。",
+            "enum": ["LO", "ELO", "MO", "AO", "ALO", "ODD", "LIT", "MIT", "TSLPAMT", "TSLPPCT", "TSMAMT", "TSMPCT", "SLO"]
+          },
+          "side": {
+            "type": "string",
+            "title": "买卖方向",
+            "description": "必填，Buy（买入）或 Sell（卖出）。",
+            "enum": ["Buy", "Sell"]
+          },
+          "price": {
+            "type": "string",
+            "title": "委托价格",
+            "description": "可选，限价单建议传入价格字符串（例如 \"220.50\"）。"
+          },
+          "currency": {
+            "type": "string",
+            "title": "结算币种",
+            "description": "可选，3 位币种代码（例如 USD、HKD）。"
+          },
+          "order_id": {
+            "type": "string",
+            "title": "关联订单号",
+            "description": "可选，改单试算时传入原订单号。"
+          },
+          "fractional_shares": {
+            "type": "boolean",
+            "title": "是否碎股",
+            "description": "可选，默认 false。"
+          }
+        },
+        "required": ["symbol", "order_type", "side"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "submit_order",
+      "approval": "each-call",
+      "description": "【真实资金写操作】提交长桥交易订单。需用户在设置页显式开启交易开关并配置独立的 Trade Access Token。调用前必须先向用户完整复述标的、买卖方向、数量、价格、订单类型、有效期并获得用户明确确认，严禁未经确认擅自下单；可先传 dry_run:true 演练校验或先调用 estimate_max_purchase_quantity 试算。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "标的代码",
+            "description": "必填，标的代码（例如 AAPL.US、700.HK）。"
+          },
+          "order_type": {
+            "type": "string",
+            "title": "订单类型",
+            "description": "必填，例如 LO（限价单）、MO（市价单）、ELO（增强限价单）、ALO、LIT、MIT 等。",
+            "enum": ["LO", "ELO", "MO", "AO", "ALO", "ODD", "LIT", "MIT", "TSLPAMT", "TSLPPCT", "TSMAMT", "TSMPCT", "SLO"]
+          },
+          "side": {
+            "type": "string",
+            "title": "买卖方向",
+            "description": "必填，Buy（买入）或 Sell（卖出）。",
+            "enum": ["Buy", "Sell"]
+          },
+          "submitted_quantity": {
+            "type": "string",
+            "title": "委托数量",
+            "description": "必填，正数字符串或数字（例如 \"100\"）。"
+          },
+          "time_in_force": {
+            "type": "string",
+            "title": "订单有效期",
+            "description": "可选，默认 Day（当日有效），可选 GoodTilCanceled（撤单前有效）或 GoodTilDate（指定日期前有效）。",
+            "enum": ["Day", "GoodTilCanceled", "GoodTilDate"]
+          },
+          "submitted_price": {
+            "type": "string",
+            "title": "委托价格",
+            "description": "限价单必填，正数字符串（例如 \"220.50\"）。"
+          },
+          "trigger_price": {
+            "type": "string",
+            "title": "触发价格",
+            "description": "可选，LIT / MIT 条件单触发价。"
+          },
+          "expire_date": {
+            "type": "string",
+            "title": "到期日",
+            "description": "可选，当 time_in_force 为 GoodTilDate 时必填，格式 YYYY-MM-DD。"
+          },
+          "outside_rth": {
+            "type": "string",
+            "title": "盘前盘后设置",
+            "description": "可选，RTHOnly（仅盘中）、AnyTime（允许盘前盘后）、Overnight（夜盘）、OptionPreMarket。",
+            "enum": ["RTHOnly", "AnyTime", "Overnight", "OptionPreMarket"]
+          },
+          "remark": {
+            "type": "string",
+            "title": "订单备注",
+            "description": "可选，最多 64 字符。"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "演练模式",
+            "description": "可选，设为 true 时仅执行参数与交易权限校验并返回订单预览，不向长桥发送真实委托。"
+          }
+        },
+        "required": ["symbol", "order_type", "side", "submitted_quantity"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "replace_order",
+      "approval": "each-call",
+      "description": "【真实资金写操作】修改已有未成交订单的数量、价格或触发价。需用户在设置页显式开启交易开关并配置独立的 Trade Access Token。调用前必须向用户完整复述原订单号及修改后的数量、价格并取得明确确认，严禁未经确认擅自改单。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "订单号",
+            "description": "必填，要修改的订单 ID。"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "修改后数量",
+            "description": "必填，修改后的委托数量（正数字符串）。"
+          },
+          "price": {
+            "type": "string",
+            "title": "修改后价格",
+            "description": "可选，修改后的委托价格（正数字符串）。"
+          },
+          "trigger_price": {
+            "type": "string",
+            "title": "修改后触发价",
+            "description": "可选，修改后的条件触发价。"
+          },
+          "remark": {
+            "type": "string",
+            "title": "备注",
+            "description": "可选，最多 64 字符。"
+          }
+        },
+        "required": ["order_id", "quantity"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cancel_order",
+      "approval": "each-call",
+      "description": "【真实资金写操作】撤销指定未成交订单。需用户在设置页显式开启交易开关并配置独立的 Trade Access Token。调用前必须向用户复述待撤订单号与订单摘要并取得明确确认，严禁未经确认擅自撤单。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "订单号",
+            "description": "必填，要撤销的订单 ID。"
+          }
+        },
+        "required": ["order_id"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "node": {
+    "entry": "node/worker.cjs",
+    "protocol": "json-rpc-stdio",
+    "lifecycle": "on-demand",
+    "idleTimeoutSeconds": 120,
+    "secretBindings": [
+      {
+        "key": "app_key",
+        "label": "App Key",
+        "methods": [
+          "longbridge/account_balance",
+          "longbridge/stock_positions",
+          "longbridge/fund_positions",
+          "longbridge/quote",
+          "longbridge/option_quote",
+          "longbridge/candlesticks",
+          "longbridge/depth",
+          "longbridge/watchlist",
+          "longbridge/static_info",
+          "longbridge/today_orders",
+          "longbridge/history_orders",
+          "longbridge/estimate_max_purchase_quantity",
+          "longbridge/health_check",
+          "longbridge/submit_order",
+          "longbridge/replace_order",
+          "longbridge/cancel_order"
+        ],
+        "hint": "在长桥 OpenAPI 开发者后台获取 App Key",
+        "url": "https://open.longbridge.com/"
+      },
+      {
+        "key": "app_secret",
+        "label": "App Secret",
+        "methods": [
+          "longbridge/account_balance",
+          "longbridge/stock_positions",
+          "longbridge/fund_positions",
+          "longbridge/quote",
+          "longbridge/option_quote",
+          "longbridge/candlesticks",
+          "longbridge/depth",
+          "longbridge/watchlist",
+          "longbridge/static_info",
+          "longbridge/today_orders",
+          "longbridge/history_orders",
+          "longbridge/estimate_max_purchase_quantity",
+          "longbridge/health_check",
+          "longbridge/submit_order",
+          "longbridge/replace_order",
+          "longbridge/cancel_order"
+        ],
+        "hint": "在长桥 OpenAPI 开发者后台获取 App Secret",
+        "url": "https://open.longbridge.com/"
+      },
+      {
+        "key": "access_token",
+        "label": "只读 Access Token",
+        "methods": [
+          "longbridge/account_balance",
+          "longbridge/stock_positions",
+          "longbridge/fund_positions",
+          "longbridge/quote",
+          "longbridge/option_quote",
+          "longbridge/candlesticks",
+          "longbridge/depth",
+          "longbridge/watchlist",
+          "longbridge/static_info",
+          "longbridge/today_orders",
+          "longbridge/history_orders",
+          "longbridge/estimate_max_purchase_quantity",
+          "longbridge/health_check"
+        ],
+        "hint": "仅用于只读查询（持仓/资产/行情/订单查询），绝不注入下单/改单/撤单方法",
+        "url": "https://open.longbridge.com/"
+      },
+      {
+        "key": "trade_access_token",
+        "label": "交易写 Trade Access Token（可选）",
+        "methods": [
+          "longbridge/submit_order",
+          "longbridge/replace_order",
+          "longbridge/cancel_order"
+        ],
+        "hint": "可选：仅在需要下单/改单/撤单时填写，仅注入交易写方法且需同时打开交易总开关",
+        "url": "https://open.longbridge.com/"
+      }
+    ]
+  },
+  "setup": {
+    "requires": [
+      { "anyOf": ["secret:app_key"] },
+      { "anyOf": ["secret:app_secret"] },
+      { "anyOf": ["secret:access_token"] }
+    ]
+  }
+}

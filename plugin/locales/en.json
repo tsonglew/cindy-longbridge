@@ -1,0 +1,288 @@
+{
+  "name": "Longbridge",
+  "description": "Longbridge OpenAPI plugin: read-only positions, balances, stock/option quotes, candlesticks, depth, watchlists, order history, and max-qty estimation by default, plus permission-isolated order placement, modification, and cancellation.",
+  "whenToUse": "Use when querying Longbridge (LongPort) account balances, stock/fund positions, real-time stock or option quotes, candlesticks, order book depth, watchlists, today/history orders, max purchase estimation, or executing orders after explicit user authorization.",
+  "tools": {
+    "account_balance": {
+      "description": "Read-only query of Longbridge account assets and cash balances (total cash, net assets, buying power, margin, and per-currency cash breakdown).",
+      "parameters": {
+        "/properties/currency": {
+          "title": "Currency Filter",
+          "description": "Optional 3-letter currency code such as HKD, USD, or CNH. Omit to return all currencies."
+        }
+      }
+    },
+    "stock_positions": {
+      "description": "Read-only query of Longbridge stock positions (quantity, available shares, average cost price, currency, and account channel).",
+      "parameters": {
+        "/properties/symbols": {
+          "title": "Symbols Filter",
+          "description": "Optional list of symbols in ticker.region format (e.g. [\"AAPL.US\", \"700.HK\"]). Omit to return all stock positions."
+        }
+      }
+    },
+    "fund_positions": {
+      "description": "Read-only query of Longbridge fund positions (fund symbol, name, holding units, cost NAV, current NAV, and NAV date).",
+      "parameters": {
+        "/properties/symbols": {
+          "title": "Fund Symbols Filter",
+          "description": "Optional list of fund symbols. Omit to return all fund positions."
+        }
+      }
+    },
+    "quote": {
+      "description": "Read-only batch query of real-time/latest quotes (last price, prev close, open, high, low, volume, turnover, change, and US pre/post/overnight quotes).",
+      "parameters": {
+        "/properties/symbols": {
+          "title": "Symbols",
+          "description": "Required list of symbols in ticker.region format (e.g. [\"AAPL.US\", \"700.HK\", \"600519.SH\"]), up to 500 symbols."
+        }
+      }
+    },
+    "option_quote": {
+      "description": "Read-only batch query of real-time/latest option quotes (last price, prev close, OHLC, change, volume/turnover, implied volatility, historical volatility, open interest, strike price, expiry date, contract multiplier/size, option type, call/put direction, and underlying symbol; US options require OPRA quote permissions).",
+      "parameters": {
+        "/properties/symbols": {
+          "title": "Option Symbols",
+          "description": "Required list of option contract symbols in contract.region format (e.g. [\"TSLA270917C310000.US\", \"TSLA270917C350000.US\"]), up to 500 symbols."
+        }
+      }
+    },
+    "candlesticks": {
+      "description": "Read-only query of historical candlestick (K-line) data for a single symbol.",
+      "parameters": {
+        "/properties/symbol": {
+          "title": "Symbol",
+          "description": "Required security symbol in ticker.region format (e.g. AAPL.US, 700.HK)."
+        },
+        "/properties/period": {
+          "title": "Period",
+          "description": "Optional candlestick period, default day. Supports 1m..240m, day, week, month, quarter, year."
+        },
+        "/properties/count": {
+          "title": "Count",
+          "description": "Optional number of recent candlesticks to return (1-1000, default 30)."
+        },
+        "/properties/adjust_type": {
+          "title": "Adjust Type",
+          "description": "Optional adjustment type: no_adjust (default) or forward_adjust."
+        },
+        "/properties/trade_sessions": {
+          "title": "Trade Sessions",
+          "description": "Optional session scope: intraday (default) or all."
+        }
+      }
+    },
+    "depth": {
+      "description": "Read-only query of order book depth (bids and asks) for a single symbol.",
+      "parameters": {
+        "/properties/symbol": {
+          "title": "Symbol",
+          "description": "Required security symbol in ticker.region format (e.g. AAPL.US, 700.HK)."
+        }
+      }
+    },
+    "watchlist": {
+      "description": "Read-only query of all watchlist groups and securities in the Longbridge account."
+    },
+    "static_info": {
+      "description": "Read-only batch query of security static information (names, exchange, currency, lot size, shares, EPS, BPS).",
+      "parameters": {
+        "/properties/symbols": {
+          "title": "Symbols",
+          "description": "Required list of symbols in ticker.region format (e.g. [\"AAPL.US\", \"700.HK\"]), up to 500 symbols."
+        }
+      }
+    },
+    "today_orders": {
+      "description": "Read-only query of today's orders with optional filters for symbol, status, side, market, or order ID.",
+      "parameters": {
+        "/properties/symbol": {
+          "title": "Symbol",
+          "description": "Optional security symbol filter (e.g. AAPL.US, 700.HK)."
+        },
+        "/properties/status": {
+          "title": "Order Statuses",
+          "description": "Optional list of order statuses (e.g. [\"New\", \"PartialFilled\", \"Filled\", \"Canceled\"])."
+        },
+        "/properties/side": {
+          "title": "Side",
+          "description": "Optional order side: Buy or Sell."
+        },
+        "/properties/market": {
+          "title": "Market",
+          "description": "Optional market filter: US, HK, CN, SG, or Crypto."
+        },
+        "/properties/order_id": {
+          "title": "Order ID",
+          "description": "Optional exact order ID filter."
+        }
+      }
+    },
+    "history_orders": {
+      "description": "Read-only query of historical orders with optional filters for symbol, status, side, market, and time range.",
+      "parameters": {
+        "/properties/symbol": {
+          "title": "Symbol",
+          "description": "Optional security symbol filter (e.g. AAPL.US, 700.HK)."
+        },
+        "/properties/status": {
+          "title": "Order Statuses",
+          "description": "Optional list of order statuses."
+        },
+        "/properties/side": {
+          "title": "Side",
+          "description": "Optional order side: Buy or Sell."
+        },
+        "/properties/market": {
+          "title": "Market",
+          "description": "Optional market filter: US, HK, CN, SG, or Crypto."
+        },
+        "/properties/start_at": {
+          "title": "Start Time",
+          "description": "Optional start timestamp (ISO-8601 or YYYY-MM-DD)."
+        },
+        "/properties/end_at": {
+          "title": "End Time",
+          "description": "Optional end timestamp (ISO-8601 or YYYY-MM-DD)."
+        }
+      }
+    },
+    "estimate_max_purchase_quantity": {
+      "description": "Read-only estimation of maximum cash and margin purchasable/sellable quantity for a security before placing an order.",
+      "parameters": {
+        "/properties/symbol": {
+          "title": "Symbol",
+          "description": "Required security symbol (e.g. AAPL.US, 700.HK)."
+        },
+        "/properties/order_type": {
+          "title": "Order Type",
+          "description": "Required order type (e.g. LO, MO, ELO, ALO, LIT, MIT)."
+        },
+        "/properties/side": {
+          "title": "Side",
+          "description": "Required side: Buy or Sell."
+        },
+        "/properties/price": {
+          "title": "Price",
+          "description": "Optional limit price string (e.g. \"220.50\")."
+        },
+        "/properties/currency": {
+          "title": "Currency",
+          "description": "Optional 3-letter currency code (e.g. USD, HKD)."
+        },
+        "/properties/order_id": {
+          "title": "Order ID",
+          "description": "Optional existing order ID when estimating for order replacement."
+        },
+        "/properties/fractional_shares": {
+          "title": "Fractional Shares",
+          "description": "Optional boolean, default false."
+        }
+      }
+    },
+    "submit_order": {
+      "description": "[REAL-MONEY WRITE] Submit a Longbridge trade order. Requires the explicit trading switch enabled in plugin settings AND a separate Trade Access Token. Always restate symbol, side, quantity, price, order type, and time-in-force and obtain explicit user confirmation before calling. Supports dry_run:true for safe rehearsal.",
+      "parameters": {
+        "/properties/symbol": {
+          "title": "Symbol",
+          "description": "Required security symbol (e.g. AAPL.US, 700.HK)."
+        },
+        "/properties/order_type": {
+          "title": "Order Type",
+          "description": "Required order type (e.g. LO, MO, ELO, ALO, LIT, MIT)."
+        },
+        "/properties/side": {
+          "title": "Side",
+          "description": "Required side: Buy or Sell."
+        },
+        "/properties/submitted_quantity": {
+          "title": "Quantity",
+          "description": "Required positive quantity string (e.g. \"100\")."
+        },
+        "/properties/time_in_force": {
+          "title": "Time in Force",
+          "description": "Optional, default Day. Supports Day, GoodTilCanceled, GoodTilDate."
+        },
+        "/properties/submitted_price": {
+          "title": "Price",
+          "description": "Required for limit orders (positive price string)."
+        },
+        "/properties/trigger_price": {
+          "title": "Trigger Price",
+          "description": "Optional trigger price for LIT/MIT orders."
+        },
+        "/properties/expire_date": {
+          "title": "Expire Date",
+          "description": "Required when time_in_force is GoodTilDate (YYYY-MM-DD)."
+        },
+        "/properties/outside_rth": {
+          "title": "Outside RTH",
+          "description": "Optional extended hours setting: RTHOnly, AnyTime, Overnight, or OptionPreMarket."
+        },
+        "/properties/remark": {
+          "title": "Remark",
+          "description": "Optional order remark (max 64 characters)."
+        },
+        "/properties/dry_run": {
+          "title": "Dry Run",
+          "description": "Optional boolean; when true, validates order parameters and trading permissions without sending a live order."
+        }
+      }
+    },
+    "replace_order": {
+      "description": "[REAL-MONEY WRITE] Modify an existing open order's quantity, price, or trigger price. Requires explicit trading switch enabled AND separate Trade Access Token. Always restate order ID and updated terms and obtain explicit user confirmation before calling.",
+      "parameters": {
+        "/properties/order_id": {
+          "title": "Order ID",
+          "description": "Required order ID to modify."
+        },
+        "/properties/quantity": {
+          "title": "New Quantity",
+          "description": "Required new positive quantity string."
+        },
+        "/properties/price": {
+          "title": "New Price",
+          "description": "Optional new positive price string."
+        },
+        "/properties/trigger_price": {
+          "title": "New Trigger Price",
+          "description": "Optional new trigger price string."
+        },
+        "/properties/remark": {
+          "title": "Remark",
+          "description": "Optional remark (max 64 characters)."
+        }
+      }
+    },
+    "cancel_order": {
+      "description": "[REAL-MONEY WRITE] Cancel an existing open order by order ID. Requires explicit trading switch enabled AND separate Trade Access Token. Always restate the order ID and obtain explicit user confirmation before calling.",
+      "parameters": {
+        "/properties/order_id": {
+          "title": "Order ID",
+          "description": "Required order ID to cancel."
+        }
+      }
+    }
+  },
+  "node": {
+    "secretBindings": {
+      "app_key": {
+        "label": "App Key",
+        "hint": "Obtain from the Longbridge OpenAPI developer console."
+      },
+      "app_secret": {
+        "label": "App Secret",
+        "hint": "Obtain from the Longbridge OpenAPI developer console."
+      },
+      "access_token": {
+        "label": "Read-Only Access Token",
+        "hint": "Used exclusively for read-only queries; never injected into order write methods."
+      },
+      "trade_access_token": {
+        "label": "Trade Access Token (Optional)",
+        "hint": "Optional separate token injected ONLY into submit_order, replace_order, and cancel_order when trading is explicitly enabled."
+      }
+    }
+  }
+}

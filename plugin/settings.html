@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>Longbridge Settings</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-primary, #1f2328);
+    }
+    .section {
+      margin-bottom: 16px;
+    }
+    .section:last-child {
+      margin-bottom: 0;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-secondary, rgba(127, 127, 127, 0.12));
+      color: var(--text-secondary, #57606a);
+    }
+    .badge.saved {
+      color: var(--color-success, #1a7f37);
+      background: rgba(26, 127, 55, 0.12);
+    }
+    .badge.warn {
+      color: var(--color-warning, #9a6700);
+      background: rgba(154, 103, 0, 0.14);
+    }
+    .desc {
+      margin: 0 0 10px 0;
+      font-size: 12px;
+      color: var(--text-secondary, #57606a);
+    }
+    .warning-box {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(207, 34, 46, 0.35);
+      background: rgba(207, 34, 46, 0.08);
+      font-size: 12px;
+      margin-bottom: 10px;
+      color: var(--text-primary, #1f2328);
+    }
+    .field {
+      margin-bottom: 10px;
+    }
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary, #1f2328);
+    }
+    .row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    input[type="password"],
+    input[type="text"],
+    select {
+      width: 100%;
+      min-width: 0;
+      padding: 6px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-default, rgba(127, 127, 127, 0.3));
+      background: var(--surface, transparent);
+      color: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent, #2f81f7);
+    }
+    button {
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-default, rgba(127, 127, 127, 0.3));
+      background: var(--surface, transparent);
+      color: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    button.primary {
+      background: var(--accent, #2f81f7);
+      border-color: var(--accent, #2f81f7);
+      color: #fff;
+    }
+    button.danger {
+      color: var(--color-danger, #cf222e);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0;
+      font-size: 12px;
+    }
+    .checkbox-row input {
+      width: auto;
+      margin: 0;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 12px;
+      min-height: 18px;
+      color: var(--text-secondary, #57606a);
+      word-break: break-word;
+    }
+    .status.ok {
+      color: var(--color-success, #1a7f37);
+    }
+    .status.err {
+      color: var(--color-danger, #cf222e);
+    }
+    a.console-link {
+      font-size: 12px;
+      color: var(--accent, #2f81f7);
+      text-decoration: none;
+    }
+    a.console-link:hover {
+      text-decoration: underline;
+    }
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border-default, rgba(127, 127, 127, 0.2));
+      margin: 14px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="section">
+    <div class="section-title">
+      <span>基础只读凭证（必填）</span>
+      <span class="badge">安全托管</span>
+    </div>
+    <p class="desc">
+      凭证保存在 Cindy 安全存储（safeStorage）中，不进入普通配置或日志。只读 Access Token 仅注入查询类方法，绝不用于下单/改单/撤单。
+      <a class="console-link" href="https://open.longbridge.com/">前往长桥开发者后台 ↗</a>
+    </p>
+
+    <div class="field">
+      <div class="field-header">
+        <label for="secret-app_key">App Key</label>
+        <span id="status-app_key" class="badge">未配置</span>
+      </div>
+      <div class="row">
+        <input id="secret-app_key" type="password" placeholder="输入新的 App Key" autocomplete="off">
+        <button id="save-app_key" class="primary" type="button">保存</button>
+        <button id="clear-app_key" class="danger" type="button">清除</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-header">
+        <label for="secret-app_secret">App Secret</label>
+        <span id="status-app_secret" class="badge">未配置</span>
+      </div>
+      <div class="row">
+        <input id="secret-app_secret" type="password" placeholder="输入新的 App Secret" autocomplete="off">
+        <button id="save-app_secret" class="primary" type="button">保存</button>
+        <button id="clear-app_secret" class="danger" type="button">清除</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-header">
+        <label for="secret-access_token">只读 Access Token</label>
+        <span id="status-access_token" class="badge">未配置</span>
+      </div>
+      <div class="row">
+        <input id="secret-access_token" type="password" placeholder="输入只读 Access Token" autocomplete="off">
+        <button id="save-access_token" class="primary" type="button">保存</button>
+        <button id="clear-access_token" class="danger" type="button">清除</button>
+      </div>
+    </div>
+
+    <div id="secret-msg" class="status"></div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="section-title">
+      <span>交易写权限（默认关闭・独立隔离）</span>
+      <span class="badge warn">高风险可选</span>
+    </div>
+    <div class="warning-box">
+      <strong>风险提示：</strong>开启后将允许插件在您逐次确认后执行真实下单、改单与撤单操作。为彻底隔离权限，写操作<strong>绝不复用</strong>上方只读 Token，必须同时满足：① 勾选下方总开关；② 单独配置 Trade Access Token。强烈建议先开启「模拟盘模式」测试。
+    </div>
+
+    <label class="checkbox-row">
+      <input id="pref-tradingEnabled" type="checkbox">
+      <span><strong>启用交易写操作（下单 / 改单 / 撤单）</strong>（默认关闭）</span>
+    </label>
+
+    <div class="field" style="margin-top:8px">
+      <div class="field-header">
+        <label for="secret-trade_access_token">独立交易 Trade Access Token（可选）</label>
+        <span id="status-trade_access_token" class="badge">未配置</span>
+      </div>
+      <div class="row">
+        <input id="secret-trade_access_token" type="password" placeholder="仅需交易写能力时填写，不填则完全隔离" autocomplete="off">
+        <button id="save-trade_access_token" class="primary" type="button">保存</button>
+        <button id="clear-trade_access_token" class="danger" type="button">清除</button>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section">
+    <div class="section-title">
+      <span>连接与行情偏好</span>
+    </div>
+
+    <div class="field">
+      <div class="field-header">
+        <label for="pref-region">接入节点</label>
+      </div>
+      <select id="pref-region">
+        <option value="global">国际节点（openapi.longbridge.com）</option>
+        <option value="cn">中国大陆节点（openapi.longbridge.cn）</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="field-header">
+        <label for="pref-quoteTransport">行情拉取通道</label>
+      </div>
+      <select id="pref-quoteTransport">
+        <option value="http">HTTP（推荐，按需单次查询更稳定）</option>
+        <option value="ws">WebSocket</option>
+      </select>
+    </div>
+
+    <label class="checkbox-row">
+      <input id="pref-enableOvernight" type="checkbox">
+      <span>启用美股夜盘行情数据</span>
+    </label>
+
+    <label class="checkbox-row">
+      <input id="pref-enablePapertrading" type="checkbox">
+      <span>模拟盘模式（仅当使用模拟盘 Token 时开启）</span>
+    </label>
+
+    <div class="actions">
+      <button id="save-prefs" class="primary" type="button">保存偏好与开关</button>
+      <button id="test-conn" type="button">测试只读连接</button>
+    </div>
+    <div id="pref-msg" class="status"></div>
+  </div>
+
+  <script src="/settings.js"></script>
+</body>
+</html>
