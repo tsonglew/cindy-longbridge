@@ -10,16 +10,24 @@ const { READ_METHODS, WRITE_METHODS } = require('../src/longbridge-service');
 const ROOT = path.resolve(__dirname, '..');
 const PLUGIN_DIR = path.join(ROOT, 'plugin');
 
-test('ghost.json v1.2.0 enforces id=longbridge, icon, per-call write approval, and strict secretBindings isolation', () => {
+test('ghost.json v1.2.1 enforces third-party naming, id=longbridge, icon, per-call write approval, and strict secretBindings isolation', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(PLUGIN_DIR, 'ghost.json'), 'utf8'));
   assert.equal(manifest.schemaVersion, 3);
   assert.equal(manifest.id, 'longbridge');
-  assert.equal(manifest.version, '1.2.0');
+  assert.equal(manifest.name, '长桥 OpenAPI 第三方客户端');
+  assert.equal(manifest.version, '1.2.1');
   assert.equal(manifest.command, 'longbridge');
   assert.equal(manifest.settingsHtml, 'settings.html');
   assert.equal(manifest.icon, 'assets/icon.png');
-  assert.ok(fs.existsSync(path.join(PLUGIN_DIR, manifest.icon)), 'Icon file must exist');
+  const iconPath = path.join(PLUGIN_DIR, manifest.icon);
+  assert.ok(fs.existsSync(iconPath), 'Icon file must exist');
+  assert.ok(fs.statSync(iconPath).size <= 180 * 1024, 'Icon must be <= 180 KiB');
   assert.ok(manifest.releaseNotes && manifest.releaseNotes.length > 10);
+
+  const enLocale = JSON.parse(fs.readFileSync(path.join(PLUGIN_DIR, 'locales/en.json'), 'utf8'));
+  const zhLocale = JSON.parse(fs.readFileSync(path.join(PLUGIN_DIR, 'locales/zh-CN.json'), 'utf8'));
+  assert.equal(enLocale.name, 'Unofficial Longbridge Client');
+  assert.equal(zhLocale.name, '长桥 OpenAPI 第三方客户端');
 
   const toolNames = manifest.tools.map((t) => t.name).sort();
   assert.deepEqual(toolNames, [

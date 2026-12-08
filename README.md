@@ -1,6 +1,8 @@
-# cindy-longbridge (`longbridge` Cindy Plugin)
+# cindy-longbridge（长桥 OpenAPI 第三方客户端 / Unofficial Longbridge Client）
 
-长桥（Longbridge）OpenAPI Cindy 插件源码仓（插件 ID：`longbridge`，v1.2.0），采用**读写三层权限隔离**架构。
+> **非官方声明**：本项目为**非官方第三方开源集成**，基于长桥公开 OpenAPI 构建，非长桥官方出品，与长桥无隶属关系。
+
+长桥 OpenAPI 第三方 Cindy 插件源码仓（插件 ID：`longbridge`，v1.2.1），采用**读写三层权限隔离**架构。
 
 ## 目录结构
 

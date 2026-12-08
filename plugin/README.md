@@ -1,6 +1,8 @@
-# Longbridge for Cindy
+# Unofficial Longbridge Client for Cindy
 
-A Longbridge (LongPort) OpenAPI plugin for Cindy with **strict three-layer read/write permission isolation**.
+> **Disclaimer**: This plugin is an **unofficial third-party open-source integration** built on Longbridge's public OpenAPI. It is **not** an official Longbridge product and has no affiliation with or endorsement from Longbridge.
+
+A third-party Longbridge OpenAPI client for Cindy with **strict three-layer read/write permission isolation**.
 
 ## Capabilities
 

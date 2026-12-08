@@ -1,7 +1,7 @@
 {
-  "name": "Longbridge",
-  "description": "Longbridge OpenAPI plugin: read-only positions, balances, stock/option quotes, candlesticks, depth, watchlists, order history, and max-qty estimation by default, plus permission-isolated order placement, modification, and cancellation.",
-  "whenToUse": "Use when querying Longbridge (LongPort) account balances, stock/fund positions, real-time stock or option quotes, candlesticks, order book depth, watchlists, today/history orders, max purchase estimation, or executing orders after explicit user authorization.",
+  "name": "Unofficial Longbridge Client",
+  "description": "Unofficial third-party open-source integration built on Longbridge's public OpenAPI (not official, not affiliated with Longbridge). Read-only positions, balances, quotes, options, candlesticks, depth, watchlists, and order history by default; isolated order writes behind an explicit switch.",
+  "whenToUse": "Use this unofficial third-party Longbridge OpenAPI client to query account balances, stock/fund positions, stock or option quotes, candlesticks, order book depth, watchlists, today/history orders, max purchase estimation, or isolated order writes after explicit user authorization.",
   "tools": {
     "account_balance": {
       "description": "Read-only query of Longbridge account assets and cash balances (total cash, net assets, buying power, margin, and per-currency cash breakdown).",

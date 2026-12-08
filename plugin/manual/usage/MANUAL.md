@@ -1,4 +1,6 @@
-# Longbridge Plugin Usage Manual
+# Unofficial Longbridge Client Usage Manual
+
+> **Third-Party Disclaimer**: This is an unofficial third-party open-source integration built on Longbridge's public OpenAPI. It is not produced by, endorsed by, or affiliated with Longbridge.
 
 ## 1. Three-Layer Read/Write Permission Isolation
 This plugin strictly separates read-only queries from real-money trading writes:

@@ -1,6 +1,8 @@
-# Longbridge（长桥）Cindy 插件
+# 长桥 OpenAPI 第三方客户端（Cindy 插件）
 
-长桥（Longbridge / LongPort）OpenAPI Cindy 插件，默认仅启用只读查询，并通过**三层权限隔离**按需开启交易写操作。
+> **非官方声明**：本插件为**非官方第三方开源集成**，基于长桥公开 OpenAPI 构建，**非长桥官方出品，与长桥（Longbridge / LongPort）无任何隶属或授权关系**。
+
+默认仅启用只读查询，并通过**三层权限隔离**按需开启交易写操作。
 
 ## 支持能力
 
